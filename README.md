@@ -1,8 +1,8 @@
 # Data automation samples
 
-Three small Python projects that turn websites and messy files into clean Excel files.
+Nine small Python projects that turn websites and messy files into clean Excel files.
 
-These are sample projects, not client work. They were built with the help of AI tools. All names, orders and sales in the data are made up.
+These are sample projects, not client work. They were built with the help of AI tools. The data is made up, except in the two web scraping samples, which use public practice websites.
 
 ## 1. Website price list
 
@@ -34,6 +34,66 @@ Turns monthly CSV files into one Excel report with totals and charts. Add a new 
 
 ```
 python sales-report/make_report.py
+```
+
+## 4. Website table to Excel
+
+![Website table to Excel](images/website-table-to-excel.png)
+
+Collects a table spread over many pages of [scrapethissite.com](https://www.scrapethissite.com/pages/), a website made for practising web scraping, and saves all 582 rows in one Excel file.
+
+```
+python website-table-to-excel/collect_table.py
+```
+
+## 5. PDF invoices to Excel
+
+![PDF invoices to Excel](images/pdf-invoices-to-excel.png)
+
+Reads 12 invoices in three layouts, saves the details and 38 item lines in Excel, and marks an invoice whose total does not add up. It works with PDFs that contain real text, not scanned photos.
+
+```
+python pdf-invoices-to-excel/read_invoices.py
+```
+
+## 6. Payment matching
+
+![Payment matching](images/payment-matching.png)
+
+Compares 120 orders with the payments received and lists missing, wrong and double payments, plus payments for unknown orders.
+
+```
+python payment-matching/match_payments.py
+```
+
+## 7. Price change tracker
+
+![Price change tracker](images/price-change-tracker.png)
+
+Compares two price lists and shows which products are cheaper, more expensive, new or removed.
+
+```
+python price-change-tracker/compare_prices.py
+```
+
+## 8. Duplicate company finder
+
+![Duplicate company finder](images/duplicate-company-finder.png)
+
+Groups rows that are likely the same company written in different ways, and shows the reason. Nothing is deleted: a person approves the result.
+
+```
+python duplicate-company-finder/find_duplicates.py
+```
+
+## 9. Stock tracker
+
+![Stock tracker](images/stock-tracker.png)
+
+Builds an Excel stock tracker with working formulas, drop-down lists and an "Order now" mark for items that are running low.
+
+```
+python stock-tracker/build_tracker.py
 ```
 
 ## Setup

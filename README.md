@@ -2,7 +2,7 @@
 
 Nine small Python projects that turn websites and messy files into clean Excel files.
 
-These are sample projects, not client work. They were built with the help of AI tools. The data is made up, except in the two web scraping samples, which use public practice websites.
+These are sample projects, not client work. The data is made up, except in the two web scraping samples, which use public practice websites.
 
 ## 1. Website price list
 

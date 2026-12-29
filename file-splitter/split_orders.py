@@ -1,0 +1,29 @@
+"""Split one big order file into one Excel file per region, plus a summary.
+Change SPLIT_BY to split by another column."""
+from pathlib import Path
+import pandas as pd
+
+SPLIT_BY = "Region"
+HERE = Path(__file__).parent
+OUT = HERE / "output"
+OUT.mkdir(exist_ok=True)
+
+orders = pd.read_csv(HERE / "all_orders.csv", parse_dates=["Date"])
+orders["Date"] = orders["Date"].dt.date
+
+def save(table, path):
+    with pd.ExcelWriter(path, engine="openpyxl") as book:
+        table.to_excel(book, index=False)
+        sheet = next(iter(book.sheets.values()))
+        sheet.freeze_panes = "A2"
+        for column in sheet.columns:
+            sheet.column_dimensions[column[0].column_letter].width = 16
+
+for name, part in orders.groupby(SPLIT_BY):
+    save(part, OUT / f"{name}.xlsx")
+
+summary = orders.groupby(SPLIT_BY).agg(Orders=("Order", "count"), Items=("Quantity", "sum"), Total=("Total", "sum")).round(2).reset_index()
+save(summary, OUT / "Summary.xlsx")
+if summary["Orders"].sum() != len(orders):
+    raise SystemExit("Some orders are missing: check for empty regions")
+print(f"{len(orders)} orders split into {len(summary)} files")

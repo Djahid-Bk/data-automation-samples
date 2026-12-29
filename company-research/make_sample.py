@@ -29,3 +29,4 @@ n=wb.create_sheet("How I chose"); n.column_dimensions["A"].width=110
 for t in ["1. Describe the problem the product solves, who has that problem, and who pays when it happens.","2. List the types of company that touch the problem: users, service companies, distributors and equipment makers.","3. Check each company's own website for proof. A search result alone is not enough.","4. Mark companies that already sell a similar product as competitors.","5. Give a priority with a reason, and write down what is still unknown.","6. Use a role instead of a name when no named contact is public. Nothing is guessed."]: n.append([t])
 for r in n["A"]: r.alignment=Alignment(wrap_text=True,vertical="top")
 wb.save(os.path.join(os.path.dirname(os.path.abspath(__file__)),"company-research-sample.xlsx"))
+print("Saved company-research-sample.xlsx")

@@ -2,7 +2,7 @@
 
 Small projects that turn websites and messy files into clean Excel files, answer new leads, and show data in the browser.
 
-These are sample projects, not client work. The data is made up, except in the two web scraping samples, which use public practice websites.
+These are sample projects, not client work. The data is made up, except in the two web scraping samples, which use public practice websites, and the company research sample, which uses public company information.
 
 ## 1. Website price list
 
@@ -152,6 +152,18 @@ To open it on your computer, start a small server and go to http://localhost:800
 
 ```
 python -m http.server --directory 3d-office-scene
+```
+
+## 15. Company research shortlist
+
+![Company research shortlist](images/company-research.png)
+
+A small research sample for a made-up product, a sensor that warns of pump problems early. It lists five real companies and one trade show, with a priority, a reason, a risk and a source for each. Companies that already sell something similar are marked as competitors. The facts were checked on 29 December 2026, and nobody was contacted.
+
+The script only writes the finished research into a formatted Excel file:
+
+```
+python company-research/make_sample.py
 ```
 
 ## Setup

@@ -202,6 +202,14 @@ python make_example_data.py
 python check_meter_data.py meter_readings.csv utility_bills.csv
 ```
 
+## 20. Deadline dashboard
+
+![Deadline dashboard](images/deadline-dashboard.png)
+
+Paste two sheets and see what is late, what is due this week and how far each project is. A separate export sheet lists every open task. It works in Google Sheets with normal formulas and no macros. All names and tasks are made up.
+
+Open `deadline-dashboard/deadline_dashboard.xlsx` in Google Sheets or Excel.
+
 ## Setup
 
 You need Python 3. Install the tools with:

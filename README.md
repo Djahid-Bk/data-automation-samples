@@ -170,7 +170,7 @@ python company-research/make_sample.py
 
 ![Tile shop website](images/tile-shop-website.png)
 
-A one-page website for a made-up tile shop. Visitors can turn the tiles, choose a design and glaze, set the size of their wall, and see the number of boxes and the price. It is one HTML file and works on computer and phone.
+A one-page website for a made-up tile shop. Visitors paint one tile and watch a whole 3D wall copy it, fire the glaze, then set the size of their wall and see the number of boxes and the price. It is one HTML file and works on computer and phone.
 
 Open `tile-shop-website/index.html` in a browser. The prices are examples, and the contact form does not send anything.
 

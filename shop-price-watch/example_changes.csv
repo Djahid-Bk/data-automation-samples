@@ -1,0 +1,6 @@
+﻿Product,Change,Previous price,Price,Change %,Currency,In stock
+Lamp,price up,10,12,20,USD,yes
+Chair,"price down, out of stock",50,40,-20,USD,no
+Desk,back in stock,,99,,USD,yes
+Bed,new product,,500,,USD,yes
+Rug,removed,20,,,USD,no

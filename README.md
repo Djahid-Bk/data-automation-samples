@@ -210,6 +210,22 @@ Paste two sheets and see what is late, what is due this week and how far each pr
 
 Open `deadline-dashboard/deadline_dashboard.xlsx` in Google Sheets or Excel.
 
+## 21. Shop price watch
+
+![Shop price watch](images/shop-price-watch.png)
+
+Reads the public product lists of Shopify and WooCommerce shops and saves every product, or only what changed since the last check: price up or down, out of stock, back in stock, new and removed products. The example comes from a test with a made-up shop.
+
+See `shop-price-watch/example_changes.csv` for an example result.
+
+## 22. Broken link finder
+
+![Broken link finder](images/broken-link-finder.png)
+
+Reads the pages of a website and checks every link, image, script and stylesheet. For each problem it gives the page it is on, the link's text and how many pages have it. Links that only refuse automatic checks are kept apart. The example comes from a test website with known problems.
+
+See `broken-link-finder/example_report.csv` for an example result.
+
 ## Setup
 
 You need Python 3. Install the tools with:

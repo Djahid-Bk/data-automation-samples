@@ -1,0 +1,6 @@
+﻿Result,Problem,Link,Text on the page,Pages with this link
+broken,Page not found (404),/missing,Old offer,2
+broken,Page not found (404),/no.png,logo,1
+broken,The server gave an error (500),/err,err,1
+could not check,The website refused the check (403). Open it by hand,/refuse,refuse,1
+moved,Moved for good. Update the link to the new address,/old,moved,1

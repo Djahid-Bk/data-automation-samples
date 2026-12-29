@@ -1,6 +1,6 @@
 # Data automation samples
 
-Small projects that turn websites and messy files into clean Excel files, answer new leads, and show data in the browser.
+Small projects that turn websites and messy files into clean Excel files, answer new leads, and show data in the browser. There is also a small-business website.
 
 These are sample projects, not client work. The data is made up, except in the two web scraping samples, which use public practice websites, and the company research sample, which uses public company information.
 
@@ -165,6 +165,14 @@ The script only writes the finished research into a formatted Excel file:
 ```
 python company-research/make_sample.py
 ```
+
+## 16. Tile shop website
+
+![Tile shop website](images/tile-shop-website.png)
+
+A one-page website for a made-up tile shop. Visitors can turn the tiles, choose a design and glaze, set the size of their wall, and see the number of boxes and the price. It is one HTML file and works on computer and phone.
+
+Open `tile-shop-website/index.html` in a browser. The prices are examples, and the contact form does not send anything.
 
 ## Setup
 

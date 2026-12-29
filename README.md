@@ -1,6 +1,6 @@
 # Data automation samples
 
-Nine small Python projects that turn websites and messy files into clean Excel files.
+Twelve small Python projects that turn websites and messy files into clean Excel files.
 
 These are sample projects, not client work. The data is made up, except in the two web scraping samples, which use public practice websites.
 
@@ -94,6 +94,38 @@ Builds an Excel stock tracker with working formulas, drop-down lists and an "Ord
 
 ```
 python stock-tracker/build_tracker.py
+```
+
+## 10. Supplier list cleanup
+
+![Supplier list cleanup](images/supplier-list-cleanup.png)
+
+Fixes the codes, names, colours and prices in a messy supplier list. Rows without a readable price go on a separate sheet instead of being guessed.
+
+Result: 128 rows read, 8 repeats removed, 3 to check, 117 clean products.
+
+```
+python supplier-list-cleanup/clean_supplier_list.py
+```
+
+## 11. File splitter
+
+![File splitter](images/file-splitter.png)
+
+Splits one big order file into one Excel file per region, plus a summary. It checks that no order is lost.
+
+```
+python file-splitter/split_orders.py
+```
+
+## 12. PDF sorter
+
+![PDF sorter](images/pdf-sorter.png)
+
+Reads the supplier, date and number inside each PDF invoice, then makes a renamed copy in the right folder. The original files stay unchanged, and unclear files go to a "To check" folder.
+
+```
+python pdf-sorter/sort_pdfs.py
 ```
 
 ## Setup

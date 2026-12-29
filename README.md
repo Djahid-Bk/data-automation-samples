@@ -174,6 +174,22 @@ A one-page website for a made-up tile shop. Visitors paint one tile and watch a 
 
 Open `tile-shop-website/index.html` in a browser. The prices are examples, and the contact form does not send anything.
 
+## 17. Cake shop website
+
+![Cake shop website](images/cake-shop-website.png)
+
+A one-page website for a made-up cake shop. Visitors decorate a 3D cake by tapping it, choose the icing and sponge, cut a slice to see inside, light the candles and blow them out. The price updates as they go. It is one HTML file and works on computer and phone.
+
+Open `cake-shop-website/index.html` in a browser with an internet connection. The prices are examples, and the order form does not send anything.
+
+## 18. Curtain shop website
+
+![Curtain shop website](images/curtain-shop-website.png)
+
+A one-page website for a made-up curtain maker. Visitors pull curtains that move like real cloth, change the time of day, then enter their window size and see the fabric needed and the price. It is one HTML file and works on computer and phone.
+
+Open `curtain-shop-website/index.html` in a browser. The prices are examples, and the swatch form does not send anything.
+
 ## Setup
 
 You need Python 3. Install the tools with:

@@ -1,6 +1,6 @@
 # Data automation samples
 
-Twelve small Python projects that turn websites and messy files into clean Excel files.
+Small projects that turn websites and messy files into clean Excel files, answer new leads, and show data in the browser.
 
 These are sample projects, not client work. The data is made up, except in the two web scraping samples, which use public practice websites.
 
@@ -126,6 +126,32 @@ Reads the supplier, date and number inside each PDF invoice, then makes a rename
 
 ```
 python pdf-sorter/sort_pdfs.py
+```
+
+## 13. Lead follow-up in n8n
+
+![Lead follow-up in n8n](images/n8n-lead-follow-up.png)
+
+A workflow for a made-up plumbing company. A missed call or a website form comes in, and the workflow checks the contact details, sorts the request and writes the first reply. Emergencies go to a person, repeats are ignored, and people who ask to stop get no more messages unless it is an emergency. It offers times but never says a visit is booked.
+
+It uses simple rules, not AI, and the "send" step is a demo: nothing is really sent.
+
+Import `n8n-lead-follow-up/lead-follow-up.workflow.json` into n8n, activate it, then run the 12 tests:
+
+```
+python n8n-lead-follow-up/test_workflow.py
+```
+
+## 14. 3D office scene
+
+![3D office scene](images/3d-office-scene.png)
+
+Three animated characters work at their desks and ask for help when they need it. Python runs in the browser with PyScript and decides what they do. Three.js draws the scene.
+
+To open it on your computer, start a small server and go to http://localhost:8000:
+
+```
+python -m http.server --directory 3d-office-scene
 ```
 
 ## Setup

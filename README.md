@@ -190,6 +190,18 @@ A one-page website for a made-up curtain maker. Visitors pull curtains that move
 
 Open `curtain-shop-website/index.html` in a browser. The prices are examples, and the swatch form does not send anything.
 
+## 19. Energy meter data check
+
+![Energy meter data check](images/energy-meter-check.png)
+
+Cleans a year of 15-minute meter readings and compares them with the power bills. It finds gaps, repeats, spikes and negative readings, estimates only short gaps, and flags bills whose usage or peak doesn't match. The building and all numbers are made up.
+
+```
+cd energy-meter-check
+python make_example_data.py
+python check_meter_data.py meter_readings.csv utility_bills.csv
+```
+
 ## Setup
 
 You need Python 3. Install the tools with:

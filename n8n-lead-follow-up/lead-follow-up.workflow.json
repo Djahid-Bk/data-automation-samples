@@ -1,0 +1,360 @@
+{
+  "id": "leadFollowUpDemo",
+  "name": "Lead follow-up (demo)",
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "New lead",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "new-lead",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "new-lead-demo"
+    },
+    {
+      "id": "n2",
+      "name": "Check and qualify",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Reads one lead, checks it, scores it and writes the first reply.\nconst b = $json.body || {};\nconst clean = (v, n) => String(v ?? '').replace(/[\\u0000-\\u001f<>]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, n);\nconst lead = {\n  name: clean(b.name, 60), phone: clean(b.phone, 30).replace(/[^\\d+]/g, ''), email: clean(b.email, 100).toLowerCase(),\n  service: clean(b.service, 80), message: clean(b.message, 500), source: b.source === 'missed_call' ? 'missed_call' : 'form',\n};\nconst emailOk = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(lead.email), phoneOk = /^\\+?\\d{8,15}$/.test(lead.phone);\nconst text = (lead.service + ' ' + lead.message).toLowerCase();\nconst has = (...w) => w.some(x => text.includes(x));\nconst store = $getWorkflowStaticData('global');\nstore.seen = store.seen || {}; store.stopped = store.stopped || {};\nconst now = Date.now(), key = phoneOk ? lead.phone.replace(/\\D/g, '').slice(-9) : lead.email;\nfor (const k in store.seen) if (now - store.seen[k] > 864e5) delete store.seen[k];\nlet route, reason;\nif (!emailOk && !phoneOk) { route = 'invalid'; reason = 'No working phone number or email'; }\nelse if (has('smell gas', 'gas leak', 'smell of gas')) { route = 'urgent'; reason = 'Possible gas leak'; }\nelse if (has('burst', 'flood', 'no heating', 'no hot water', 'water everywhere')) { route = 'urgent'; reason = 'Emergency words in the message'; }\nelse if (has('unsubscribe', 'stop texting', 'stop messaging', \"don't contact\", 'do not contact')) { route = 'stop'; reason = 'Asked not to be contacted'; store.stopped[key] = now; }\nelse if (store.stopped[key]) { route = 'stop'; reason = 'Asked earlier not to be contacted'; }\nelse if (store.seen[key]) { route = 'duplicate'; reason = 'Same person wrote in the last 24 hours'; }\nelse if (lead.source === 'missed_call' && !lead.message) { route = 'ask'; reason = 'Missed call, need not known yet'; }\nelse if (has('quote', 'price', 'cost', 'install', 'replace', 'repair', 'fix', 'leak', 'boiler', 'book')) { route = 'book'; reason = 'Clear job request'; }\nelse { route = 'ask'; reason = 'Not clear what they need'; }\nif (['urgent', 'book', 'ask'].includes(route)) store.seen[key] = now;\nconst hi = lead.name ? `Hi ${lead.name.split(' ')[0]}, ` : 'Hi, ';\nconst slots = [];\nfor (let d = new Date($now.toISO()), i = 1; slots.length < 3; i++) {\n  const x = new Date(d.getTime() + i * 864e5), wd = x.getUTCDay();\n  if (wd !== 0 && wd !== 6) slots.push(x.toISOString().slice(0, 10) + (slots.length % 2 ? ' at 14:00' : ' at 10:00'));\n}\nconst reply = {\n  urgent: reason === 'Possible gas leak'\n    ? 'Please leave the building now, leave the door open and don\\'t use switches or flames. Call your gas emergency number from outside. We are alerting our team too.'\n    : hi + 'this sounds urgent. We are alerting a person on our team now. If water is running, turn off the main valve if you can do it safely.',\n  book: hi + `thanks for contacting Northfield Plumbing. We can look at this. Which time suits you: ${slots.join(', ')}? Nothing is booked until we confirm it.`,\n  ask: hi + (lead.source === 'missed_call' ? 'sorry we missed your call. ' : 'thanks for your message. ') + 'What do you need help with, and what is your postcode?',\n}[route] || '';\nreturn [{ json: { ...lead, route, reason, reply, slots: route === 'book' ? slots : [], channel: phoneOk ? 'text' : 'email', receivedAt: $now.toISO() } }];"
+      }
+    },
+    {
+      "id": "n3",
+      "name": "Where should it go?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c-urgent",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "urgent",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "urgent"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c-book",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "book",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "book"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c-ask",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "ask",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ask"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c-other",
+                    "leftValue": "={{ $json.reply }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "empty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "other"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "n4",
+      "name": "Alert a person",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const d = $json;\nreturn [{ json: { ...d, stage: \"Person alerted\" } }];"
+      }
+    },
+    {
+      "id": "n5",
+      "name": "Offer booking times",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        180
+      ],
+      "parameters": {
+        "jsCode": "const d = $json;\nreturn [{ json: { ...d, stage: \"Waiting for a time\" } }];"
+      }
+    },
+    {
+      "id": "n6",
+      "name": "Ask one question",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        360
+      ],
+      "parameters": {
+        "jsCode": "const d = $json;\nreturn [{ json: { ...d, stage: \"Waiting for details\" } }];"
+      }
+    },
+    {
+      "id": "n7",
+      "name": "Log only, no reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        540
+      ],
+      "parameters": {
+        "jsCode": "const d = $json;\nreturn [{ json: { ...d, stage: \"No reply sent\" } }];"
+      }
+    },
+    {
+      "id": "n8",
+      "name": "Send the reply (demo)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1020,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Demo: nothing leaves this computer. For a client, replace this node with their\n// text message or email node and use {{ $json.reply }}.\nconst d = $json;\nreturn [{ json: { ...d, wouldSend: !!d.reply } }];"
+      }
+    },
+    {
+      "id": "n9",
+      "name": "Answer the website",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1260,
+        300
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "n10",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        -40
+      ],
+      "parameters": {
+        "content": "## Lead follow-up demo\nMade-up plumbing company. A missed call or form lead comes in, gets checked, sorted and answered. Emergencies go to a person first.",
+        "width": 420,
+        "height": 180
+      }
+    }
+  ],
+  "connections": {
+    "Where should it go?": {
+      "main": [
+        [
+          {
+            "node": "Alert a person",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Offer booking times",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask one question",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log only, no reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert a person": {
+      "main": [
+        [
+          {
+            "node": "Send the reply (demo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Offer booking times": {
+      "main": [
+        [
+          {
+            "node": "Send the reply (demo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask one question": {
+      "main": [
+        [
+          {
+            "node": "Send the reply (demo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log only, no reply": {
+      "main": [
+        [
+          {
+            "node": "Send the reply (demo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New lead": {
+      "main": [
+        [
+          {
+            "node": "Check and qualify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check and qualify": {
+      "main": [
+        [
+          {
+            "node": "Where should it go?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send the reply (demo)": {
+      "main": [
+        [
+          {
+            "node": "Answer the website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

@@ -242,6 +242,22 @@ Reads up to 25 pages of a website and writes a short report of what to fix first
 
 Run `python website-check/check_site.py demo`, or open `website-check/report.html` to see an example result.
 
+## 25. Garage website with a 3D car
+
+![Garage website](images/garage-website.png)
+
+A one-page website for a made-up garage. Visitors raise a 3D car on a lift, look underneath and pick a part, such as the brakes or the exhaust. Each part shows an example price and can be added to a booking. It is one HTML file and works on computer and phone.
+
+Open `garage-website/index.html` in a browser with an internet connection. The prices are examples, and the booking form does not send anything.
+
+## 26. Ramadan menu website
+
+![Ramadan menu website](images/ramadan-menu-website.png)
+
+A one-page menu for a made-up caterer. Visitors choose dishes and guests, and the table fills up while the amounts and total update. A button lights the lanterns for the evening view. It is one HTML file and works on computer and phone.
+
+Open `ramadan-menu-website/index.html` in a browser. The prices are examples, and the order form does not send anything.
+
 ## Setup
 
 You need Python 3. Install the tools with:

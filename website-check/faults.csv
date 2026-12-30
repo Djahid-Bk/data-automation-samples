@@ -1,0 +1,8 @@
+﻿Priority,Problem,Pages,What we saw,How to fix it
+Fix first,Emails to this address never arrive,/servicing.html,hello@fernhilcycles.invalid,"Correct the spelling of the address in the link, then send yourself a test email from it."
+Fix first,Customers can't send this form,/contact.html,"[contact-form-7 id=""118"" title=""Contact form""]",Put a working form back on the page and check that a test enquiry reaches your inbox.
+Fix soon,A link leads to an error page,"/, /servicing.html",/prices-2024.html,"Point the link to the right page, or remove it."
+Fix soon,An old notice is still showing,/,We are closed for Christmas from 24 December 2024 to 2 January 2025.,"Remove the notice, or replace it with this year's dates."
+Fix soon,This page is tiny on a phone,/hire.html,No phone layout set,Give the page a phone layout so people can read it without zooming.
+Fix soon,The phone number here is different,/about.html,01632 960141 (other pages say 01632 960114),Check which number is right. Ignore this if the page is about another branch.
+Tidy up,A picture is missing,/,/img/workshop.jpg,"Upload the picture again, or remove it."

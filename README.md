@@ -234,6 +234,14 @@ A small 3D puzzle game played on a stopwatch. Each life lasts 10 seconds, then t
 
 Open `ten-of-me-game/index.html` in a browser with an internet connection.
 
+## 24. Website check
+
+![Website check](images/website-check.png)
+
+Reads up to 25 pages of a website and writes a short report of what to fix first: broken contact forms, email links that go nowhere, dead links and pictures, pages with no phone layout, old holiday notices and phone numbers that don't match. It never sends a form or changes the website. The example comes from a made-up shop with seven planted faults, and it finds all seven.
+
+Run `python website-check/check_site.py demo`, or open `website-check/report.html` to see an example result.
+
 ## Setup
 
 You need Python 3. Install the tools with:

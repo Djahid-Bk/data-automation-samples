@@ -226,6 +226,14 @@ Reads the pages of a website and checks every link, image, script and stylesheet
 
 See `broken-link-finder/example_report.csv` for an example result.
 
+## 23. Ten of Me, a 3D browser game
+
+![Ten of Me](images/ten-of-me-game.png)
+
+A small 3D puzzle game played on a stopwatch. Each life lasts 10 seconds, then time rewinds and your past self repeats what you did, so you can hold gates open for yourself. It has ten levels, sound, and controls for touch and keyboard. It is one HTML file and works on computer and phone.
+
+Open `ten-of-me-game/index.html` in a browser with an internet connection.
+
 ## Setup
 
 You need Python 3. Install the tools with:

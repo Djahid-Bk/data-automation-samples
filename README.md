@@ -258,6 +258,22 @@ A one-page menu for a made-up caterer. Visitors choose dishes and guests, and th
 
 Open `ramadan-menu-website/index.html` in a browser. The prices are examples, and the order form does not send anything.
 
+## 27. Spreadsheet cleaner
+
+![Spreadsheet cleaner](images/spreadsheet-cleaner.png)
+
+A page that cleans a CSV file in the browser. It fixes extra spaces, name and email casing, dates, prices, empty rows and repeated rows. Every changed cell is marked and shows what it was before. Anything it cannot read, such as "next week" in a date column, is left alone and marked for a person to check. The file is not uploaded anywhere.
+
+[Try it](https://djahid-bk.github.io/fresh-sheet/), or open `spreadsheet-cleaner/index.html` in a browser. The starting data is made up.
+
+## 28. Fence planner in 3D
+
+![Fence planner](images/fence-planner.png)
+
+A one-page website for a made-up fence builder. Visitors drag the corners of a 3D garden, choose a fence, height, colour and gate, and see the parts list and price change. It is one HTML file and works on computer and phone.
+
+[Try it](https://djahid-bk.github.io/fence-planner/), or open `fence-planner/index.html` in a browser with an internet connection. The prices are examples.
+
 ## Setup
 
 You need Python 3. Install the tools with:

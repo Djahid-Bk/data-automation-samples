@@ -134,7 +134,7 @@ python pdf-sorter/sort_pdfs.py
 
 A workflow for a made-up plumbing company. A missed call or a website form comes in, and the workflow checks the contact details, sorts the request and writes the first reply. Emergencies go to a person, repeats are ignored, and people who ask to stop get no more messages unless it is an emergency. It offers times but never says a visit is booked.
 
-It uses simple rules, not AI, and the "send" step is a demo: nothing is really sent.
+It uses simple rules, not AI, and the "send" step is a demo: nothing is really sent. [Watch the 45-second video](n8n-lead-follow-up/lead-follow-up-demo.mp4): the replies come from the running workflow, and the blue boxes were added to show the path.
 
 Import `n8n-lead-follow-up/lead-follow-up.workflow.json` into n8n, activate it, then run the 12 tests:
 

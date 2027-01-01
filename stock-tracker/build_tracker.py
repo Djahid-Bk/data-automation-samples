@@ -39,12 +39,16 @@ def load(name):
 
 
 products, movements = load("products.csv"), load("movements.csv")
+known = {row[0] for row in products}
+unknown = sorted({row[1] for row in movements} - known)  # mistyped codes get their own line, so nothing is lost
+products += [[code, "Not in the product list", 0, 0, 0] for code in unknown]
+end = max(2000, len(movements) + 1000)  # last row the formulas read, with room for new lines
 rows = []
 for n, (item_id, name, opening, reorder, cost) in enumerate(products, 2):
     rows.append([item_id, name, int(opening),
-                 f'=SUMIFS(Movements!$D$2:$D$2000,Movements!$B$2:$B$2000,A{n},Movements!$C$2:$C$2000,"In")',
-                 f'=SUMIFS(Movements!$D$2:$D$2000,Movements!$B$2:$B$2000,A{n},Movements!$C$2:$C$2000,"Out")',
-                 f"=C{n}+D{n}-E{n}", int(reorder), f'=IF(F{n}<=G{n},"Order now","OK")', float(cost), f"=F{n}*I{n}"])
+                 f'=SUMIFS(Movements!$D$2:$D${end},Movements!$B$2:$B${end},A{n},Movements!$C$2:$C${end},"In")',
+                 f'=SUMIFS(Movements!$D$2:$D${end},Movements!$B$2:$B${end},A{n},Movements!$C$2:$C${end},"Out")',
+                 f"=C{n}+D{n}-E{n}", int(reorder), f'=IF(F{n}<=G{n},"Order now","OK")' if item_id in known else "Check the code", float(cost), f"=F{n}*I{n}"])
 book = Workbook()
 book.remove(book.active)
 stock = write_sheet(book, "Stock", ["Item ID", "Item", "Opening", "In", "Out", "Stock now", "Reorder at", "Status", "Unit cost", "Stock value"], rows, [10, 18, 11, 9, 9, 12, 12, 13, 11, 13])
@@ -54,9 +58,11 @@ stock[f"I{last + 2}"] = "Total value"
 stock[f"J{last + 2}"] = f"=SUM(J2:J{last})"
 stock[f"I{last + 2}"].font = stock[f"J{last + 2}"].font = Font(bold=True)
 moves = write_sheet(book, "Movements", ["Date", "Item ID", "In or out", "Quantity"], [[date.fromisoformat(d), i, k, int(q)] for d, i, k, q in movements], [13, 11, 12, 11])
-for formula, cells in ((f"=Stock!$A$2:$A${last}", "B2:B2000"), ('"In,Out"', "C2:C2000")):
+for formula, cells in ((f"=Stock!$A$2:$A${last}", f"B2:B{end}"), ('"In,Out"', f"C2:C{end}")):
     rule = DataValidation(type="list", formula1=formula)
     moves.add_data_validation(rule)
     rule.add(cells)
 book.save(OUT)
 print(f"Tracker built with {len(rows)} items and {len(movements)} movements")
+if unknown:
+    print("Not in the product list, please check:", ", ".join(unknown))

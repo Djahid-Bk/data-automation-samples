@@ -53,9 +53,14 @@ def domain_missing(domain):
         return False
 
 
+def plain(url):
+    """The address without "www.", because example.com and www.example.com are one website."""
+    return url.replace("://www.", "://", 1)
+
+
 def check(start):
-    host = urllib.parse.urlparse(start).netloc
-    queue, seen, pages, links, faults = collections.deque([start]), {start}, {}, collections.defaultdict(set), []
+    host = urllib.parse.urlparse(plain(start)).netloc
+    queue, seen, pages, links, faults = collections.deque([start]), {plain(start)}, {}, collections.defaultdict(set), []
 
     def add(rank, title, page, proof, fix):
         for f in faults:
@@ -69,9 +74,10 @@ def check(start):
         status, kind, body, final = fetch(url)
         if url == start and not body:
             sys.exit(f"Could not read {start} (answer {status}). Nothing was checked.")
-        if not body or urllib.parse.urlparse(final).netloc.removeprefix("www.") != host.removeprefix("www."):
+        if not body or urllib.parse.urlparse(plain(final)).netloc != host:
             continue
         pages[url] = body
+        seen.add(plain(final))
         markup = re.sub(r"(?is)<(script|style|template)\b.*?</\1>|<!--.*?-->", " ", body)
         for tag, value in re.findall(r'<(?:a|img)\b[^>]*?\b(href|src)=["\']([^"\']+)["\']', markup, re.I):
             value = html.unescape(value).strip()
@@ -83,13 +89,13 @@ def check(start):
                 continue
             if value.startswith(("#", "tel:", "javascript:", "data:", "sms:", "whatsapp:")):
                 continue
-            target = urllib.parse.urldefrag(urllib.parse.urljoin(url, value))[0]
+            target = urllib.parse.urldefrag(urllib.parse.urljoin(final, value))[0]
             if not target.startswith("http"):
                 continue
             links[target].add((url, tag.lower()))
-            inside = urllib.parse.urlparse(target).netloc == host
-            if tag.lower() == "href" and inside and target not in seen and not re.search(r"\.(pdf|jpe?g|png|webp|zip|docx?)$", target, re.I):
-                seen.add(target)
+            inside = urllib.parse.urlparse(plain(target)).netloc == host
+            if tag.lower() == "href" and inside and plain(target) not in seen and not re.search(r"\.(pdf|jpe?g|png|webp|zip|docx?)$", target, re.I):
+                seen.add(plain(target))
                 queue.append(target)
         time.sleep(0 if host.startswith("127.") else 0.3)
 

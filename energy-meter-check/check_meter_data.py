@@ -48,8 +48,13 @@ def check(readings, bills):
     b = pd.read_csv(bills, parse_dates=["start", "end"])
     rows = []
     for r in b.itertuples():
-        m = filled[str(r.start.date()):str(r.end.date())]
+        # Every reading the bill should have, including times before or after the meter data.
+        m = filled.reindex(pd.date_range(r.start.normalize(), r.end.normalize() + pd.Timedelta(days=1), freq="15min", inclusive="left"))
         empty = int(m.isna().sum())
+        if empty == len(m):
+            rows.append([r.start.date(), r.end.date(), r.billed_kwh, None, None, r.billed_peak_kw, None, None,
+                         f"Cannot confirm: {empty} readings missing"])
+            continue
         kwh, kw = m.sum(), m.max() * 4
         dk, dp = (r.billed_kwh / kwh - 1) * 100, (r.billed_peak_kw / kw - 1) * 100
         if empty:

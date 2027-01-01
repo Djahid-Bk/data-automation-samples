@@ -286,6 +286,14 @@ An n8n workflow for a made-up dental clinic. It texts people the day before, rea
 
 Tested with n8n 2.50. Times are kept in one clinic's local time. The diary is kept in the workflow itself, which suits a demo; a real clinic would use its own calendar or a database.
 
+## 30. Invoice reader
+
+![Invoice reader](images/paper-to-rows.png)
+
+A page with three made-up invoices in three layouts, one of them German. Change any number on the paper and the spreadsheet updates. It finds each value by reading the printed words and where they sit, puts dates and numbers into one style, and checks the sums. If a number is smudged, it leaves the cell empty and says so. One invoice has a wrong total on purpose.
+
+[Try it](https://djahid-bk.github.io/paper-to-rows/), or open `paper-to-rows/index.html` in a browser. It reads these three layouts; other invoices need their own rules. For real PDF files, see [PDF invoices to Excel](pdf-invoices-to-excel).
+
 ## Setup
 
 You need Python 3. Install the tools with:

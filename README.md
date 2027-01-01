@@ -294,6 +294,8 @@ A page with three made-up invoices in three layouts, one of them German. Change 
 
 [Try it](https://djahid-bk.github.io/paper-to-rows/), or open `paper-to-rows/index.html` in a browser. It reads these three layouts; other invoices need their own rules. For real PDF files, see [PDF invoices to Excel](pdf-invoices-to-excel).
 
+`python paper-to-rows/test_page.py` opens the page at computer and phone size and runs 7 checks at each. It needs Playwright (`pip install playwright`, then `playwright install chromium`).
+
 ## Setup
 
 You need Python 3. Install the tools with:

@@ -314,3 +314,5 @@ You need Python 3. Install the tools with:
 ```
 pip install -r requirements.txt
 ```
+
+Folders with a `test_` file have checks you can run, for example `python payment-matching/test_match_payments.py`.

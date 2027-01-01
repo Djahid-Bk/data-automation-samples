@@ -30,9 +30,11 @@ def write_sheet(book, name, header, rows, widths):
     return sheet
 
 
-orders = pd.read_csv(HERE / "input/orders.csv")
-payments = pd.read_csv(HERE / "input/payments.csv")
-payments["Order ref"] = payments["Order ref"].str.strip().str.upper()
+orders = pd.read_csv(HERE / "input/orders.csv", dtype={"Order ID": str})
+payments = pd.read_csv(HERE / "input/payments.csv", dtype={"Order ref": str})
+payments["Order ref"] = payments["Order ref"].fillna("").str.strip().str.upper()
+# A payment without an order number keeps its own row, so no money goes missing.
+payments["Order ref"] = payments["Order ref"].mask(payments["Order ref"] == "", "No number: " + payments["Payment ID"].astype(str))
 paid = payments.groupby("Order ref").agg(Paid=("Amount", "sum"), Fees=("Fee", "sum"), Payments=("Amount", "size"))
 table = orders.merge(paid, how="outer", left_on="Order ID", right_index=True)
 table["Payments"] = table["Payments"].fillna(0).astype(int)
@@ -44,16 +46,18 @@ def status(row):
         return "Unknown order"
     if row["Payments"] == 0:
         return "Not paid"
-    if row["Payments"] > 1:
+    if abs(row["Paid"] - row["Order total"]) < 0.01:
+        return "Matched" if row["Payments"] == 1 else "Paid in parts"
+    if row["Payments"] > 1 and row["Paid"] > row["Order total"]:
         return "Paid twice"
-    return "Matched" if abs(row["Paid"] - row["Order total"]) < 0.01 else "Wrong amount"
+    return "Wrong amount"
 
 
 table["Status"] = table.apply(status, axis=1)
 table["Difference"] = (table["Paid"] - table["Order total"].fillna(0)).round(2)
 table = table[["Order ID", "Order date", "Order total", "Paid", "Difference", "Fees", "Payments", "Status"]].sort_values("Order ID")
 rows = [[None if pd.isna(value) else value for value in row] for row in table.astype(object).values.tolist()]
-problems = [row for row in rows if row[-1] != "Matched"]
+problems = [row for row in rows if row[-1] not in ("Matched", "Paid in parts")]
 counts = [[name, int(count)] for name, count in table["Status"].value_counts().items()]
 
 book = Workbook()

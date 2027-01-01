@@ -27,6 +27,8 @@ FILES = [
 
 
 def clean_text(value):
+    if pd.isna(value) or not str(value).strip():
+        return None
     return " ".join(str(value).split()).title().replace("Usb", "USB")
 
 
@@ -54,6 +56,7 @@ def read_file(settings):
         "Quantity": pd.to_numeric(raw["Quantity"], errors="coerce"),
         "Total": raw["Total"].map(lambda value: clean_money(value, settings["decimal"])),
     })
+    data.loc[data["Quantity"] % 1 != 0, "Quantity"] = None  # 1.5 chairs is a mistake, not 1 chair
     data["Source file"] = settings["file"]
     return data
 

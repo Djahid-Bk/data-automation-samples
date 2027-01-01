@@ -1,5 +1,5 @@
 """Turn a messy supplier price list into a clean product list.
-Rows without a readable price go on a separate sheet instead of being guessed."""
+Rows without a readable code or price go on a separate sheet instead of being guessed."""
 import re
 from pathlib import Path
 import pandas as pd
@@ -9,12 +9,18 @@ HERE = Path(__file__).parent
 raw = pd.read_csv(HERE / "supplier_list.csv", dtype=str, keep_default_na=False)
 
 def code(text):
-    letters, digits = re.match(r"\s*([A-Za-z]+)[\s-]*(\d+)", text).groups()
-    return f"{letters.upper()}-{digits}"
+    found = re.match(r"\s*([A-Za-z]+)[\s-]*(\d+)", text)
+    return f"{found[1].upper()}-{found[2]}" if found else None
 
 def price(text):
-    text = re.sub(r"[^\d.,]", "", text).replace(",", ".")
-    return float(text) if re.fullmatch(r"\d+(\.\d+)?", text) else None
+    """Read 120.62, 120,62, 1,045.90 and 1.045,90. "1,250" could be 1.25 or 1250, so it is not guessed."""
+    text = re.sub(r"[^\d.,-]", "", text)
+    if re.fullmatch(r"\d+([.,]\d{1,2})?", text):
+        return float(text.replace(",", "."))
+    if re.fullmatch(r"\d{1,3}(,\d{3})+\.\d{1,2}|\d{1,3}(\.\d{3})+,\d{1,2}", text):
+        whole, cents = re.split(r"[.,](?=\d+$)", text)
+        return float(re.sub(r"[.,]", "", whole) + "." + cents)
+    return None
 
 names = raw["description"].str.split().str.join(" ").str.title().str.split(" - ", expand=True)
 out = pd.DataFrame({
@@ -22,7 +28,7 @@ out = pd.DataFrame({
     "Category": raw["group"].str.strip().str.title(), "Price (EUR)": raw["price"].map(price),
 })
 out = out.drop_duplicates().sort_values("SKU")
-check = out[out["Price (EUR)"].isna() | out.duplicated("SKU", keep=False)]
+check = out[out["SKU"].isna() | out["Price (EUR)"].isna() | out.duplicated("SKU", keep=False)]
 clean = out.drop(check.index)
 
 with pd.ExcelWriter(HERE / "product_list.xlsx", engine="openpyxl") as book:

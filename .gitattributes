@@ -1,0 +1,2 @@
+# PDFs break if their line endings are changed when the project is downloaded.
+*.pdf binary

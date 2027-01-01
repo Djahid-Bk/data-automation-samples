@@ -1,8 +1,19 @@
 # Data automation samples
 
-Small projects that turn websites and messy files into clean Excel files, answer new leads, and show data in the browser. There is also a small-business website.
+Small projects that turn websites and messy files into clean Excel files, answer new leads, and show data in the browser. There are also small-business websites you can try.
 
 These are sample projects, not client work. The data is made up, except in the two web scraping samples, which use public practice websites, and the company research sample, which uses public company information.
+
+## Find what you need
+
+| You want to | Samples |
+|---|---|
+| Get data from websites | [Website price list](#1-website-price-list), [Website table to Excel](#4-website-table-to-excel), [Shop price watch](#21-shop-price-watch), [Price change tracker](#7-price-change-tracker), [Broken link finder](#22-broken-link-finder), [Website check](#24-website-check), [Company research shortlist](#15-company-research-shortlist) |
+| Read PDFs | [PDF invoices to Excel](#5-pdf-invoices-to-excel), [PDF sorter](#12-pdf-sorter), [Invoice reader](#30-invoice-reader) |
+| Clean and compare files | [Messy files cleanup](#2-messy-files-cleanup), [Duplicate company finder](#8-duplicate-company-finder), [Supplier list cleanup](#10-supplier-list-cleanup), [File splitter](#11-file-splitter), [Payment matching](#6-payment-matching), [Energy meter data check](#19-energy-meter-data-check), [Spreadsheet cleaner](#27-spreadsheet-cleaner) |
+| Reports and trackers | [Sales report](#3-sales-report), [Stock tracker](#9-stock-tracker), [Deadline dashboard](#20-deadline-dashboard) |
+| Automations | [Lead follow-up in n8n](#13-lead-follow-up-in-n8n), [Appointment reminders in n8n](#29-appointment-reminders-in-n8n) |
+| Websites you can play with | [Tile shop website](#16-tile-shop-website), [Cake shop website](#17-cake-shop-website), [Curtain shop website](#18-curtain-shop-website), [Garage website with a 3D car](#25-garage-website-with-a-3d-car), [Ramadan menu website](#26-ramadan-menu-website), [Fence planner in 3D](#28-fence-planner-in-3d), [3D office scene](#14-3d-office-scene), [Ten of Me, a 3D browser game](#23-ten-of-me-a-3d-browser-game) |
 
 ## 1. Website price list
 

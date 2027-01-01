@@ -1,0 +1,399 @@
+{
+  "id": "visitRemindDemo1",
+  "name": "Appointment reminders (demo)",
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "Something happened",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        240
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "appointments",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "appointments-demo"
+    },
+    {
+      "id": "n2",
+      "name": "What is it?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        240,
+        240
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c-booking",
+                    "leftValue": "={{ $json.body?.event ?? '' }}",
+                    "rightValue": "booking",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "booking"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c-waiting",
+                    "leftValue": "={{ $json.body?.event ?? '' }}",
+                    "rightValue": "waiting",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "waiting"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c-reply",
+                    "leftValue": "={{ $json.body?.event ?? '' }}",
+                    "rightValue": "reply",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "reply"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c-check",
+                    "leftValue": "={{ $json.body?.event ?? '' }}",
+                    "rightValue": "check",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "check"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      }
+    },
+    {
+      "id": "n3",
+      "name": "Every 15 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        680
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "n4",
+      "name": "Save the booking",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        540,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const HOUR = 36e5, memory = $getWorkflowStaticData('global');\nconst store = JSON.parse(memory.saved || '{\"diary\":{},\"waiting\":[],\"stopped\":{}}');\nconst b = $json.body || {};\nconst now = b.now && !isNaN(Date.parse(b.now)) ? Date.parse(b.now) : Date.now(); // \"now\" lets the tests move the clock\nconst clean = (v, n) => String(v ?? '').replace(/[\\u0000-\\u001f<>]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, n);\nconst phoneOf = v => { const p = clean(v, 30).replace(/[^\\d+]/g, ''); return /^\\+?\\d{8,15}$/.test(p) ? p : ''; };\nconst keyOf = p => p.replace(/\\D/g, '').slice(-9);\nconst first = n => n.split(' ')[0];\nconst when = ms => { const d = new Date(ms); return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()] + ' at ' + d.toISOString().slice(11, 16); };\nconst messages = [], staff = [];\nconst text = (who, words) => { if (!store.stopped[keyOf(who.phone)]) messages.push({ to: who.phone, text: words }); };\nconst offerNext = slot => {\n  const p = store.waiting.find(w => !slot.asked.includes(keyOf(w.phone)) && !store.stopped[keyOf(w.phone)]);\n  if (!p) { slot.status = 'free'; slot.offer = null; staff.push(`${when(slot.start)} is free and nobody is left on the waiting list`); return; }\n  slot.status = 'offered'; slot.offer = { ...p, until: now + HOUR }; slot.asked.push(keyOf(p.phone));\n  text(p, `Hi ${first(p.name)}, a place opened up on ${when(slot.start)}. Reply YES within an hour to take it.`);\n};\nconst done = result => { memory.saved = JSON.stringify(store); return [{ json: { result, messages, staff, diary: Object.values(store.diary).sort((x, y) => x.start - y.start).map(a => ({ time: when(a.start), name: a.status === 'free' || a.status === 'offered' ? '' : a.name, status: a.status })) } }]; };\n\nconst name = clean(b.name, 60) || 'there', phone = phoneOf(b.phone), start = Date.parse(b.start || '');\nif (!phone) return done('refused: no working phone number');\nif (isNaN(start) || start <= now) return done('refused: the time is missing or already past');\nconst old = store.diary[start];\nif (old && old.status !== 'free') return done('refused: that time is taken');\nconst soon = start - now <= 24 * HOUR;\nstore.diary[start] = { start, name, phone, status: soon ? 'asked' : 'booked', askedAt: soon ? now : 0, asked: [], offer: null, finalSent: false };\ntext({ phone }, `Hi ${first(name)}, you are booked for ${when(start)}.` + (soon ? ' Reply YES to confirm or NO to cancel.' : ' We will remind you the day before.'));\nreturn done('booked');"
+      }
+    },
+    {
+      "id": "n5",
+      "name": "Add to waiting list",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        540,
+        180
+      ],
+      "parameters": {
+        "jsCode": "const HOUR = 36e5, memory = $getWorkflowStaticData('global');\nconst store = JSON.parse(memory.saved || '{\"diary\":{},\"waiting\":[],\"stopped\":{}}');\nconst b = $json.body || {};\nconst now = b.now && !isNaN(Date.parse(b.now)) ? Date.parse(b.now) : Date.now(); // \"now\" lets the tests move the clock\nconst clean = (v, n) => String(v ?? '').replace(/[\\u0000-\\u001f<>]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, n);\nconst phoneOf = v => { const p = clean(v, 30).replace(/[^\\d+]/g, ''); return /^\\+?\\d{8,15}$/.test(p) ? p : ''; };\nconst keyOf = p => p.replace(/\\D/g, '').slice(-9);\nconst first = n => n.split(' ')[0];\nconst when = ms => { const d = new Date(ms); return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()] + ' at ' + d.toISOString().slice(11, 16); };\nconst messages = [], staff = [];\nconst text = (who, words) => { if (!store.stopped[keyOf(who.phone)]) messages.push({ to: who.phone, text: words }); };\nconst offerNext = slot => {\n  const p = store.waiting.find(w => !slot.asked.includes(keyOf(w.phone)) && !store.stopped[keyOf(w.phone)]);\n  if (!p) { slot.status = 'free'; slot.offer = null; staff.push(`${when(slot.start)} is free and nobody is left on the waiting list`); return; }\n  slot.status = 'offered'; slot.offer = { ...p, until: now + HOUR }; slot.asked.push(keyOf(p.phone));\n  text(p, `Hi ${first(p.name)}, a place opened up on ${when(slot.start)}. Reply YES within an hour to take it.`);\n};\nconst done = result => { memory.saved = JSON.stringify(store); return [{ json: { result, messages, staff, diary: Object.values(store.diary).sort((x, y) => x.start - y.start).map(a => ({ time: when(a.start), name: a.status === 'free' || a.status === 'offered' ? '' : a.name, status: a.status })) } }]; };\n\nconst name = clean(b.name, 60) || 'there', phone = phoneOf(b.phone);\nif (!phone) return done('refused: no working phone number');\nif (store.waiting.some(w => keyOf(w.phone) === keyOf(phone))) return done('already on the waiting list');\nstore.waiting.push({ name, phone });\nreturn done('added to the waiting list');"
+      }
+    },
+    {
+      "id": "n6",
+      "name": "Read the reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        540,
+        360
+      ],
+      "parameters": {
+        "jsCode": "const HOUR = 36e5, memory = $getWorkflowStaticData('global');\nconst store = JSON.parse(memory.saved || '{\"diary\":{},\"waiting\":[],\"stopped\":{}}');\nconst b = $json.body || {};\nconst now = b.now && !isNaN(Date.parse(b.now)) ? Date.parse(b.now) : Date.now(); // \"now\" lets the tests move the clock\nconst clean = (v, n) => String(v ?? '').replace(/[\\u0000-\\u001f<>]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, n);\nconst phoneOf = v => { const p = clean(v, 30).replace(/[^\\d+]/g, ''); return /^\\+?\\d{8,15}$/.test(p) ? p : ''; };\nconst keyOf = p => p.replace(/\\D/g, '').slice(-9);\nconst first = n => n.split(' ')[0];\nconst when = ms => { const d = new Date(ms); return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()] + ' at ' + d.toISOString().slice(11, 16); };\nconst messages = [], staff = [];\nconst text = (who, words) => { if (!store.stopped[keyOf(who.phone)]) messages.push({ to: who.phone, text: words }); };\nconst offerNext = slot => {\n  const p = store.waiting.find(w => !slot.asked.includes(keyOf(w.phone)) && !store.stopped[keyOf(w.phone)]);\n  if (!p) { slot.status = 'free'; slot.offer = null; staff.push(`${when(slot.start)} is free and nobody is left on the waiting list`); return; }\n  slot.status = 'offered'; slot.offer = { ...p, until: now + HOUR }; slot.asked.push(keyOf(p.phone));\n  text(p, `Hi ${first(p.name)}, a place opened up on ${when(slot.start)}. Reply YES within an hour to take it.`);\n};\nconst done = result => { memory.saved = JSON.stringify(store); return [{ json: { result, messages, staff, diary: Object.values(store.diary).sort((x, y) => x.start - y.start).map(a => ({ time: when(a.start), name: a.status === 'free' || a.status === 'offered' ? '' : a.name, status: a.status })) } }]; };\n\nconst phone = phoneOf(b.phone), key = keyOf(phone), said = clean(b.text, 300), word = said.toLowerCase().replace(/[^a-z' ]/g, '').trim();\nif (!phone) return done('refused: no working phone number');\nconst yes = ['yes', 'y', 'ok', 'confirm', 'yes please'].includes(word), no = ['no', 'n', 'cancel', \"can't\", 'cant'].includes(word);\nif (['stop', 'unsubscribe', 'stop texting me'].includes(word)) { store.stopped[key] = now; staff.push(`${phone} asked for no more texts. Their booking is unchanged`); return done('no more texts'); }\nconst all = Object.values(store.diary);\nconst offer = all.find(a => a.status === 'offered' && keyOf(a.offer.phone) === key && now < a.offer.until);\nif (offer && yes) {\n  const p = offer.offer; Object.assign(offer, { name: p.name, phone: p.phone, status: 'confirmed', offer: null, finalSent: false });\n  store.waiting = store.waiting.filter(w => keyOf(w.phone) !== key);\n  text(p, `It's yours, ${first(p.name)}. See you on ${when(offer.start)}.`); return done('place filled from the waiting list');\n}\nif (offer && no) { offerNext(offer); return done('offer declined'); }\nconst mine = all.filter(a => keyOf(a.phone) === key && ['booked', 'asked', 'confirmed'].includes(a.status) && a.start > now).sort((x, y) => y.askedAt - x.askedAt || x.start - y.start)[0];\nif (mine && yes) { const again = mine.status === 'confirmed'; mine.status = 'confirmed'; if (!again) text(mine, `Thanks, ${first(mine.name)}. You are confirmed for ${when(mine.start)}.`); return done('confirmed'); }\nif (mine && no) { text(mine, `No problem, ${first(mine.name)}. ${when(mine.start)} is cancelled.`); mine.asked = [key]; offerNext(mine); return done('cancelled'); }\nstaff.push(`Read this reply from ${phone}: \"${said}\"`);\nreturn done('passed to a person');"
+      }
+    },
+    {
+      "id": "n7",
+      "name": "Find who needs a reminder",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        540,
+        540
+      ],
+      "parameters": {
+        "jsCode": "const HOUR = 36e5, memory = $getWorkflowStaticData('global');\nconst store = JSON.parse(memory.saved || '{\"diary\":{},\"waiting\":[],\"stopped\":{}}');\nconst b = $json.body || {};\nconst now = b.now && !isNaN(Date.parse(b.now)) ? Date.parse(b.now) : Date.now(); // \"now\" lets the tests move the clock\nconst clean = (v, n) => String(v ?? '').replace(/[\\u0000-\\u001f<>]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, n);\nconst phoneOf = v => { const p = clean(v, 30).replace(/[^\\d+]/g, ''); return /^\\+?\\d{8,15}$/.test(p) ? p : ''; };\nconst keyOf = p => p.replace(/\\D/g, '').slice(-9);\nconst first = n => n.split(' ')[0];\nconst when = ms => { const d = new Date(ms); return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()] + ' at ' + d.toISOString().slice(11, 16); };\nconst messages = [], staff = [];\nconst text = (who, words) => { if (!store.stopped[keyOf(who.phone)]) messages.push({ to: who.phone, text: words }); };\nconst offerNext = slot => {\n  const p = store.waiting.find(w => !slot.asked.includes(keyOf(w.phone)) && !store.stopped[keyOf(w.phone)]);\n  if (!p) { slot.status = 'free'; slot.offer = null; staff.push(`${when(slot.start)} is free and nobody is left on the waiting list`); return; }\n  slot.status = 'offered'; slot.offer = { ...p, until: now + HOUR }; slot.asked.push(keyOf(p.phone));\n  text(p, `Hi ${first(p.name)}, a place opened up on ${when(slot.start)}. Reply YES within an hour to take it.`);\n};\nconst done = result => { memory.saved = JSON.stringify(store); return [{ json: { result, messages, staff, diary: Object.values(store.diary).sort((x, y) => x.start - y.start).map(a => ({ time: when(a.start), name: a.status === 'free' || a.status === 'offered' ? '' : a.name, status: a.status })) } }]; };\n\n// Runs every 15 minutes. Each message is sent once, however often this runs.\nfor (const a of Object.values(store.diary)) {\n  const left = a.start - now;\n  if (left <= 0) { delete store.diary[a.start]; continue; }\n  if (a.status === 'offered' && now >= a.offer.until) { offerNext(a); continue; }\n  const quiet = store.stopped[keyOf(a.phone)];\n  if (a.status === 'booked' && left <= 24 * HOUR) {\n    a.status = 'asked'; a.askedAt = now;\n    text(a, `Hi ${first(a.name)}, a reminder of your visit on ${when(a.start)}. Reply YES to confirm or NO to cancel.`);\n  }\n  if (left <= 2 * HOUR && !a.finalSent && ['asked', 'confirmed'].includes(a.status)) {\n    a.finalSent = true;\n    if (a.status === 'confirmed' && !quiet) text(a, `See you soon, ${first(a.name)}. Your visit is ${when(a.start)}.`);\n    if (a.status === 'asked') staff.push(`Call ${a.name} on ${a.phone}: no answer about ${when(a.start)}`);\n  }\n}\nreturn done('checked');"
+      }
+    },
+    {
+      "id": "n8",
+      "name": "Not understood",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        540,
+        720
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { result: 'refused: unknown event', messages: [], staff: [], diary: [] } }];"
+      }
+    },
+    {
+      "id": "n9",
+      "name": "Send the texts (demo)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        840,
+        240
+      ],
+      "parameters": {
+        "jsCode": "// Demo: nothing leaves this computer. For a client, send each item in \"messages\"\n// with their text message service and each item in \"staff\" to their team.\nreturn [{ json: { ...$json, reallySent: false } }];"
+      }
+    },
+    {
+      "id": "n10",
+      "name": "Answer the sender",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        240
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "n11",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -60
+      ],
+      "parameters": {
+        "content": "## Appointment reminders demo\nMade-up dental clinic. Reminds people the day before, reads YES or NO, and offers a cancelled place to the waiting list.",
+        "width": 440,
+        "height": 180
+      }
+    }
+  ],
+  "connections": {
+    "Something happened": {
+      "main": [
+        [
+          {
+            "node": "What is it?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "What is it?": {
+      "main": [
+        [
+          {
+            "node": "Save the booking",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add to waiting list",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read the reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Find who needs a reminder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Not understood",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save the booking": {
+      "main": [
+        [
+          {
+            "node": "Send the texts (demo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add to waiting list": {
+      "main": [
+        [
+          {
+            "node": "Send the texts (demo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the reply": {
+      "main": [
+        [
+          {
+            "node": "Send the texts (demo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find who needs a reminder": {
+      "main": [
+        [
+          {
+            "node": "Send the texts (demo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Not understood": {
+      "main": [
+        [
+          {
+            "node": "Send the texts (demo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 15 minutes": {
+      "main": [
+        [
+          {
+            "node": "Find who needs a reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send the texts (demo)": {
+      "main": [
+        [
+          {
+            "node": "Answer the sender",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

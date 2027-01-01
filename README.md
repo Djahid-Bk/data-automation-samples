@@ -274,6 +274,18 @@ A one-page website for a made-up fence builder. Visitors drag the corners of a 3
 
 [Try it](https://djahid-bk.github.io/fence-planner/), or open `fence-planner/index.html` in a browser with an internet connection. The prices are examples.
 
+## 29. Appointment reminders in n8n
+
+![Appointment reminders](images/appointment-reminders.png)
+
+An n8n workflow for a made-up dental clinic. It texts people the day before, reads their YES or NO, and offers a cancelled place to the next person on the waiting list. Replies it does not understand go to the front desk, and STOP ends the texts. It uses simple rules, and nothing is really sent in this demo.
+
+- [Try the page](https://djahid-bk.github.io/clinic-reminders/): answer as the patient and move the clock. It shows the same rules for one example day.
+- `n8n-appointment-reminders/appointment-reminders.workflow.json`: import this into n8n.
+- `test_workflow.py`: 26 checks, including double bookings, late answers, repeated checks and bad phone numbers. Activate the workflow in n8n, then run `python n8n-appointment-reminders/test_workflow.py`.
+
+Tested with n8n 2.50. Times are kept in one clinic's local time. The diary is kept in the workflow itself, which suits a demo; a real clinic would use its own calendar or a database.
+
 ## Setup
 
 You need Python 3. Install the tools with:

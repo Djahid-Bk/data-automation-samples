@@ -6,6 +6,7 @@ Needs: pip install openpyxl
 """
 import csv
 import re
+import unicodedata
 from difflib import SequenceMatcher
 from pathlib import Path
 
@@ -33,8 +34,10 @@ def write_sheet(book, name, header, rows, widths):
 
 
 def clean_name(text):
-    text = re.sub(r"[^a-z0-9 ]", "", text.lower())
-    return re.sub(r"\b(ltd|limited|inc|llc|gmbh)\b", "", text).strip()
+    """Lower case, no accents or punctuation, in any alphabet."""
+    text = "".join(c for c in unicodedata.normalize("NFKD", text.casefold()) if not unicodedata.combining(c))
+    text = re.sub(r"[^\w ]|_", "", text)
+    return " ".join(re.sub(r"\b(ltd|limited|inc|llc|gmbh)\b", "", text).split())
 
 
 def clean_site(text):
@@ -45,7 +48,7 @@ def reason(a, b):
     """Say why two rows look like the same company, or return nothing."""
     if a["site"] and a["site"] == b["site"]:
         return "Same website"
-    if a["City"] == b["City"]:
+    if a["name"] and b["name"] and a["City"] == b["City"]:
         if a["name"] == b["name"]:
             return "Same name and city"
         if SequenceMatcher(None, a["name"], b["name"]).ratio() >= 0.94:

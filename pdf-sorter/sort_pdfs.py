@@ -34,14 +34,17 @@ def safe(text):
 
 rows = []
 for file in sorted((HERE.parent / "pdf-invoices-to-excel/invoices").glob("*.pdf")):
-    text = "\n".join(page.extract_text() for page in PdfReader(file).pages).strip()
+    try:
+        text, problem = "\n".join(page.extract_text() for page in PdfReader(file).pages).strip(), "Name or date not found"
+    except Exception:  # Broken or password-protected: keep a copy to check, and carry on.
+        text, problem = "", "Could not be opened"
     number, day = re.search(NUMBER, text, re.M), re.search(DATE, text, re.M)
     date = read_date(day.group(1)) if day else None
     if number and date:
         supplier = safe(text.splitlines()[0])
         folder, name, note = supplier, f"{date} - {supplier} - {safe(number.group(1))}.pdf", "OK"
     else:
-        folder, name, note = "To check", file.name, "Name or date not found"
+        folder, name, note = "To check", file.name, problem
     target = OUT / folder / name
     if any(row[2] == f"{folder}/{name}" for row in rows):
         target, note = OUT / "To check" / file.name, "Same details as another file"

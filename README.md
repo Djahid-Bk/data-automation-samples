@@ -11,7 +11,7 @@ These are sample projects, not client work. The data is made up, except in the t
 | Get data from websites | [Website price list](#1-website-price-list), [Website table to Excel](#4-website-table-to-excel), [Shop price watch](#21-shop-price-watch), [Price change tracker](#7-price-change-tracker), [Broken link finder](#22-broken-link-finder), [Website check](#24-website-check), [Company research shortlist](#15-company-research-shortlist) |
 | Read PDFs | [PDF invoices to Excel](#5-pdf-invoices-to-excel), [PDF sorter](#12-pdf-sorter), [Invoice reader](#30-invoice-reader) |
 | Clean and compare files | [Messy files cleanup](#2-messy-files-cleanup), [Duplicate company finder](#8-duplicate-company-finder), [Supplier list cleanup](#10-supplier-list-cleanup), [File splitter](#11-file-splitter), [Payment matching](#6-payment-matching), [Energy meter data check](#19-energy-meter-data-check), [Spreadsheet cleaner](#27-spreadsheet-cleaner) |
-| Reports and trackers | [Sales report](#3-sales-report), [Stock tracker](#9-stock-tracker), [Deadline dashboard](#20-deadline-dashboard), [Job hours from texts](#31-job-hours-from-texts) |
+| Reports and trackers | [Sales report](#3-sales-report), [Stock tracker](#9-stock-tracker), [Deadline dashboard](#20-deadline-dashboard), [Job hours from texts](#31-job-hours-from-texts), [Festival report slides](#32-festival-report-slides) |
 | Automations | [Lead follow-up in n8n](#13-lead-follow-up-in-n8n), [Appointment reminders in n8n](#29-appointment-reminders-in-n8n) |
 | Websites you can play with | [Tile shop website](#16-tile-shop-website), [Cake shop website](#17-cake-shop-website), [Curtain shop website](#18-curtain-shop-website), [Garage website with a 3D car](#25-garage-website-with-a-3d-car), [Ramadan menu website](#26-ramadan-menu-website), [Fence planner in 3D](#28-fence-planner-in-3d), [3D office scene](#14-3d-office-scene), [Ten of Me, a 3D browser game](#23-ten-of-me-a-3d-browser-game) |
 
@@ -316,6 +316,14 @@ Workers text their hours in their own words, such as "7 to 3:30 at the school, h
 [Try it](https://djahid-bk.github.io/job-hours/), or open `job-hours/index.html` in a browser. The company and jobs are made up, and no real texts are sent. It uses simple rules for English texts and these four jobs.
 
 `python job-hours/test_page.py` runs 34 checks at computer size and again at phone size. It needs Playwright, like the invoice reader above.
+
+## 32. Festival report slides
+
+![Festival report slides](images/event-report-slides.png)
+
+Turns five dashboard exports into a six-slide year-end report. It compares two years, names the source on every slide, and points out a dashboard total that does not match its rows. The festival and the numbers are made up.
+
+Open `event-report-slides/festival_report_sample.pdf` to see it.
 
 ## Setup
 
